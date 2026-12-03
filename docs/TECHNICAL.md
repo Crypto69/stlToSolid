@@ -638,6 +638,21 @@ volume ≤ 2 %). "faces" = ADVANCED_FACE count in the STEP.
 The remaining planar faces on the face-group parts are blends (tapered
 corner fillets, free-form) that v1 keeps as exact facets.
 
+v0.7.4 (faster checks and fits): two hot spots found by sampling real
+conversions. The deviation check triangulates the finished solid, and
+CadQuery's `Shape.tessellate` loops over an OCC collection once per face;
+from Python each such loop ends in a C++ exception inside the binding
+(3.8 ms on macOS), about half the run on a 5,500-face solid.
+`tessellate_solid` now reads faces, nodes and triangles by index and gives
+the same mesh. The cone, cylinder, torus and sphere fitters hand scipy the
+exact Jacobian instead of letting it estimate one by finite differences
+(404,000 residual calls on joystick_claw_1). Whole run in one process: Sony
+E-mount body cap 125 s to 51 s, wall hook 150 s to 105 s, joystick_claw_2
+31 s to 15 s, frame 16 s to 11 s. Prismatic and loft outputs are
+byte-identical; face-group parts change in about the 8th digit of a fit,
+which can tip a region either way (frame 91 to 93 faces, claw_2 164 to 134,
+wall hook 1,009 to 1,075), with the same deviations.
+
 v0.3.9 (pick the bodies to convert): a file's connected bodies are listed
 on upload and drawn in the viewer, each in its own colour, and clicking
 one selects it. Only the ticked bodies are converted. A 68-body
