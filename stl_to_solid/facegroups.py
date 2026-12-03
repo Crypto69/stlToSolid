@@ -226,9 +226,17 @@ def fit_sphere(P):
 
     def resid(y):
         return np.linalg.norm(P - y[:3], axis=1) - y[3]
+
+    def jac(y):
+        from .features import _inv
+        rel = P - y[:3]
+        J = np.empty((len(P), 4))
+        J[:, :3] = -rel * _inv(np.sqrt(np.einsum('ij,ij->i', rel, rel)))[:, None]
+        J[:, 3] = -1.0
+        return J
     try:
         from scipy.optimize import least_squares
-        sol = least_squares(resid, np.r_[c, r], method='lm', max_nfev=100)
+        sol = least_squares(resid, np.r_[c, r], jac=jac, method='lm', max_nfev=100)
         c, r = sol.x[:3], float(sol.x[3])
     except Exception:
         pass

@@ -8,6 +8,8 @@ Cylinder recovery per curved region:
     plane perpendicular to that axis
   * accept if radial residual is small and normals are consistent
 """
+import math
+
 import numpy as np
 import trimesh
 
@@ -244,6 +246,21 @@ def find_cross_cones(mesh, primary_axis, angle_tol_deg=12.0, min_faces=8,
     return out
 
 
+def _inv(a):
+    """1 / a, and 0 where a is (near) zero: a point on the axis has no radial
+    direction, so its row of a Jacobian is left at zero."""
+    return np.divide(1.0, a, out=np.zeros_like(a), where=a > 1e-12)
+
+
+def _axis_frame(axis, b0, b1, da, db):
+    """The fitters' axis parametrisation, ax = unit(axis + da*b0 + db*b1),
+    with its derivatives d(ax)/d(da) and d(ax)/d(db)."""
+    u = axis + da * b0 + db * b1
+    nu = math.sqrt(u @ u)
+    ax = u / nu
+    return ax, (b0 - ax * (ax @ b0)) / nu, (b1 - ax * (ax @ b1)) / nu
+
+
 def fit_cone(pts, axis0, alpha0, iters=2, max_nfev=300):
     """Least-squares cone through 3-D points: axis (2 angles), apex (3) and
     half-angle refined jointly from an initial axis/half-angle. The apex is
@@ -279,10 +296,28 @@ def fit_cone(pts, axis0, alpha0, iters=2, max_nfev=300):
         # distance from a point to the cone surface (locally): (r cos a - h sin a)
         return rr * np.cos(al) - hh * np.sin(al)
 
+    def jac(x):
+        # exact derivatives of resid: without them scipy estimates each
+        # column by an extra call of resid, 6 of every 7 calls in a fit
+        ax, t0, t1 = _axis_frame(axis, b0, b1, x[0], x[1])
+        ca, sa = math.cos(x[5]), math.sin(x[5])
+        rel = pts - x[2:5]
+        hh = rel @ ax
+        perp = rel - np.outer(hh, ax)
+        rr = np.sqrt(np.einsum('ij,ij->i', perp, perp))
+        ir = _inv(rr)
+        g = -(ca * hh * ir + sa)                     # d resid / d ax = g * rel
+        J = np.empty((len(pts), 6))
+        J[:, 0] = g * (rel @ t0)
+        J[:, 1] = g * (rel @ t1)
+        J[:, 2:5] = perp * (-ca * ir)[:, None] + sa * ax
+        J[:, 5] = -rr * sa - hh * ca
+        return J
+
     x0 = np.array([0.0, 0.0, apex0[0], apex0[1], apex0[2], alpha0])
     try:
         from scipy.optimize import least_squares
-        sol = least_squares(resid, x0, method='lm', max_nfev=max_nfev)
+        sol = least_squares(resid, x0, jac=jac, method='lm', max_nfev=max_nfev)
         x = sol.x
     except Exception:
         x = x0
@@ -385,10 +420,25 @@ def fit_cylinder(pts, axis0, iters=2):
         radial = rel - np.outer(along, ax)
         return np.linalg.norm(radial, axis=1) - rr
 
+    def jac(x):
+        ax, t0, t1 = _axis_frame(axis, b0, b1, x[0], x[1])
+        rel = pts - (x[2] * b0 + x[3] * b1)
+        along = rel @ ax
+        radial = rel - np.outer(along, ax)
+        idist = _inv(np.sqrt(np.einsum('ij,ij->i', radial, radial)))
+        g = -along * idist
+        J = np.empty((len(pts), 5))
+        J[:, 0] = g * (rel @ t0)
+        J[:, 1] = g * (rel @ t1)
+        J[:, 2] = -(radial @ b0) * idist
+        J[:, 3] = -(radial @ b1) * idist
+        J[:, 4] = -1.0
+        return J
+
     x0 = np.array([0.0, 0.0, cu, cv, r])
     try:
         from scipy.optimize import least_squares
-        sol = least_squares(resid, x0, method='lm', max_nfev=200)
+        sol = least_squares(resid, x0, jac=jac, method='lm', max_nfev=200)
         x = sol.x
     except Exception:
         x = x0
@@ -466,10 +516,28 @@ def fit_torus(pts, center0, axis0, R0, r0, max_nfev=200):
         rho = np.linalg.norm(rel - np.outer(h, ax), axis=1)
         return np.hypot(rho - R, h) - r
 
+    def jac(x):
+        ax, t0, t1 = _axis_frame(axis, b0, b1, x[0], x[1])
+        rel = pts - x[2:5]
+        h = rel @ ax
+        perp = rel - np.outer(h, ax)
+        rho = np.sqrt(np.einsum('ij,ij->i', perp, perp))
+        irho = _inv(rho)
+        d = rho - x[5]
+        iq = _inv(np.hypot(d, h))
+        g = h * x[5] * irho * iq
+        J = np.empty((len(pts), 7))
+        J[:, 0] = g * (rel @ t0)
+        J[:, 1] = g * (rel @ t1)
+        J[:, 2:5] = perp * (-d * irho * iq)[:, None] - np.outer(h * iq, ax)
+        J[:, 5] = -d * iq
+        J[:, 6] = -1.0
+        return J
+
     x0 = np.r_[0.0, 0.0, np.asarray(center0, float), float(R0), float(r0)]
     try:
         from scipy.optimize import least_squares
-        sol = least_squares(resid, x0, method='lm', max_nfev=max_nfev)
+        sol = least_squares(resid, x0, jac=jac, method='lm', max_nfev=max_nfev)
         x = sol.x
     except Exception:
         x = x0
