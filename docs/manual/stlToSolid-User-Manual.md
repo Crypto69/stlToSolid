@@ -444,6 +444,31 @@ can be cancelled part-way.
 If you go over, raise the spacing, narrow the range, or tick **Outline
 only**.
 
+#### Running the script in Fusion
+
+Fusion asks for the **folder** that holds a script, not the `.py` file
+itself. So give every download a folder of its own before you start.
+
+1. Make a new, empty folder and move the downloaded `.py` file into it.
+2. In Fusion, open the **Utilities** tab, click the **Add-Ins** dropdown and
+   choose **Scripts and Add-Ins…** (or press **Shift+S**).
+3. Click **+** at the top of the list and choose **Script or add-in from
+   device**.
+4. Browse to the folder you made and select the folder, not the file
+   inside it.
+5. The script is now in the list, but it has not run yet. Click the **▶**
+   play button beside its name to run it.
+
+    ![A script in the Scripts and Add-Ins list with its play button](img/fusion-run-play.png)
+    *The play button sits beside the script's name.*
+
+Fusion keeps the script in the list, so you can run it again later without
+adding it. A new download needs a new folder: do not put two scripts in one.
+
+In an older Fusion the dialog has a **Scripts** tab instead: click the green
+**+** beside **My Scripts**, choose the folder, select the script and click
+**Run**.
+
 #### Rails and loft
 
 A Loft in Fusion follows the slices much better with rails, but Fusion
@@ -821,9 +846,14 @@ real faces you can sketch on, measure and constrain.
 All the Fusion scripts (Mesh → Solid, Sliced Loft, X-Ray and Blueprint) run
 the same way:
 
-1. Put the `.py` file in an **empty folder of its own**.
-2. In Fusion 360: **Utilities → Add-Ins → Scripts and Add-Ins**.
-3. Click **+**, choose that folder, then click **Run**.
+1. Put the `.py` file in an **empty folder of its own**. Fusion asks for the
+   folder, not the file.
+2. In Fusion 360: **Utilities → Add-Ins → Scripts and Add-Ins…** (or press
+   **Shift+S**).
+3. Click **+**, choose **Script or add-in from device** and select that
+   folder.
+4. Adding the script does not run it. Click the **▶** play button beside
+   its name in the list.
 
 For Blueprint, run it in a **new parametric design**. Longer scripts show a
 progress dialog with a Cancel button. For more detail, open **View → Show
