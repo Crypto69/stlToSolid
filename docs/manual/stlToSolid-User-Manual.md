@@ -14,7 +14,7 @@ Version 0.7.4 · December 2026</p>
 | # | Section | What it covers |
 |---|---------|----------------|
 | 1 | [Introduction](#1-introduction) | What stlToSolid is for and which tool to pick for your part. |
-| 2 | [Getting started](#2-getting-started) | The screen layout, loading a file, units and scale, picking bodies, half models of symmetric parts and moving around the 3D view. |
+| 2 | [Getting started](#2-getting-started) | The screen layout, loading a file, units and scale, picking bodies, half models of symmetric parts, moving around the 3D view and updating the desktop app. |
 | 3 | [Mesh → Solid](#3-mesh--solid) | Turns a machined or CAD-designed mesh into a clean STEP solid with real flat faces, cylinders and holes. Also gives you editable CadQuery and Fusion 360 scripts. |
 | 4 | [Sliced Loft](#4-sliced-loft) | Slices a smooth, organic shape (a cap, handle or shell) along one axis and lofts the outlines into one smooth solid. |
 | 5 | [X-Ray](#5-x-ray) | Turns slices of the mesh into real Fusion 360 sketches (lines, arcs and splines, not thousands of points) that you can select and extrude. Downloads a whole stack as one script, and can extrude them into solid slabs. |
@@ -200,6 +200,31 @@ the side that is kept (for example **+Y**).
 
 The coloured triad shows the axes: **X red, Y green, Z blue**, the same as
 Fusion 360.
+
+### 2.7 Updating the desktop app
+
+Each time the desktop app starts, it asks GitHub whether a newer version has
+been released. Nothing about you or your files is sent. When there is a newer
+version, an **Update to …** button appears at the top right of the window.
+Click it to read what is new and download it:
+
+- **Mac:** a window opens with the new app in it. Quit stlToSolid, drag the
+  new stlToSolid onto **Applications** to replace the old copy, then open it
+  again.
+- **Windows:** the new zip is saved to your Downloads folder and shown in
+  Explorer. Quit stlToSolid, unzip it, and use the new stlToSolid folder in
+  place of the old one.
+
+The app checks the download before it opens it, and deletes one that is not
+the file from the release. **Help → Check for Updates…** asks straight away,
+and also tells you when you already have the newest version.
+
+Versions up to 0.7.4 do not check for updates. Download the newest version
+once from the
+[Releases](https://github.com/Crypto69/stlToSolid/releases/latest) page;
+after that the app tells you. To stop the app checking, start it with the
+environment variable `STLTOSOLID_UPDATE_FEED=off`. The browser version on a
+server or NAS never checks.
 
 ---
 
